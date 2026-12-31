@@ -1,0 +1,18 @@
+# /etc/cups/paper-router.conf
+#
+# One section for each router queue, named like the queue. Pages go to
+# `default` unless a rule below matches. Rules are tried from the top.
+# Printers are CUPS queue names (lpstat -e lists them). Options for lp can
+# follow a printer's name, e.g.  a4 = Office media=A4
+[Auto]
+default = Office
+
+# By the size of the document's first page.
+4x6in = Labels
+
+# By the job's title, with * and ?. Chrome sends the page's title, and centers a
+# 4 x 6 in page on the paper picked in the dialog: crop cuts it back out.
+# title: Shipping label* = Labels crop=4x6in
+
+# A page matches a size when each side is within this many mm, either way round.
+# tolerance = 5
