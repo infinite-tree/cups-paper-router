@@ -1,0 +1,51 @@
+name: Build the Debian package
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build and test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cups cups-client cups-filters poppler-utils
+
+      - name: Unit tests
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet -e ".[test]"
+          .venv/bin/pytest -q
+
+      - name: Build the package
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then export VERSION="${GITHUB_REF_NAME#v}"; fi
+          packaging/build-deb.sh
+
+      - name: Install it and print through a router
+        run: |
+          sudo apt-get install -y ./dist/cups-paper-router_*_all.deb
+          sudo tests/cups-test.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cups-paper-router-deb
+          path: dist/*.deb
+
+      - name: Attach to the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" dist/*.deb --clobber

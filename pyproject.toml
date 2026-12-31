@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cups-paper-router"
+dynamic = ["version"]
+description = "A CUPS queue that passes each job to a printer chosen by its paper size"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.7"
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+cups-paper-router = "cups_paper_router.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/infinite-tree/cups-paper-router"
+
+[tool.setuptools]
+packages = ["cups_paper_router"]
+
+[tool.setuptools.dynamic]
+version = { attr = "cups_paper_router.__version__" }
